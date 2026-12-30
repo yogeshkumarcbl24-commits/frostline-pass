@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Frostline Pass</title>
+<meta name="claude:search" content="A playable 3D rally driving game on a snowy alpine switchback road, built with Three.js and Rapier physics. Drive a red all-wheel-drive coupe over packed snow, black ice and asphalt, drift with the handbrake, and tune sun, fog, grip and exposure with sliders. Racing game, car physics demo, WebGL snow driving simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;1,700;1,800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@dimforge/rapier3d-compat":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"}}</script>
+</head><body>
+<canvas id="view" aria-label="Driving view"></canvas>
+<div id="load"><h1>Frostline Pass</h1><p id="msg" role="status">Loading Three.js and Rapier</p></div>
+<div id="clock"><b id="time">0:00.00</b><span>Last <i id="last">–</i></span><span>Best <i id="best">–</i></span></div>
+<nav id="bar"><button id="demo" data-a="demo" aria-pressed="false">Demo drive</button><button data-a="cam">Camera</button><button data-a="reset">Reset car</button><button id="mute" data-a="mute">Sound on</button><button data-a="panel">Tuning</button></nav>
+<aside id="panel" aria-label="Debug and tuning" hidden>
+<div class="slip" aria-hidden="true"><div><i id="w0"></i></div><div><i id="w1"></i></div><div><i id="w2"></i></div><div><i id="w3"></i></div></div>
+<dl><dt>FPS</dt><dd id="d-fps">–</dd><dt>Speed</dt><dd id="d-spd">–</dd><dt>Slip ratio</dt><dd id="d-slip">–</dd><dt>Drift angle</dt><dd id="d-ang">–</dd><dt>Surface</dt><dd id="d-surf">–</dd><dt>Physics</dt><dd id="d-phys">–</dd><dt>Draws / tris</dt><dd id="d-draw">–</dd></dl>
+<div id="sliders"></div></aside>
+<canvas id="map" width="300" height="230" aria-hidden="true"></canvas>
+<div id="dash"><div class="rev"><i id="rev"></i></div><b id="kmh">0</b><span>km/h</span><em id="gear">1</em></div>
+<p id="hint"><b>W A S D</b> or arrows to drive, <b>Space</b> handbrake<br><b>C</b> camera, <b>R</b> reset, <b>T</b> restart, <b>L</b> lights, <b>O</b> demo, <b>P</b> pause, <b>H</b> tuning</p>
+<p id="paused" hidden>Paused</p>
+<div id="touch"><div><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div><div><button data-k="hand">Drift</button><button data-k="down">Brake</button><button data-k="up" class="go">Gas</button></div></div>
+<script type="module" src="src/main.js" onerror="document.getElementById('msg').textContent='A game file or library could not be loaded. Check the connection and reload.'"></script>
+</body></html>

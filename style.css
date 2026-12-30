@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#a9c0dc;color:#fff;font:600 17px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;color-scheme:dark;user-select:none;-webkit-user-select:none;touch-action:none}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#load{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;padding:24px;color:#0d1b2c;background:linear-gradient(#7fa6d6,#e9f0f7 62%,#fff);transition:opacity .7s}
+#load h1{margin:0;font:italic 800 clamp(52px,11vw,120px)/.95 "Barlow Condensed","Arial Narrow",sans-serif;color:#c4170c}#load p{margin:12px auto 0;font-size:20px;max-width:34em}
+.gone{opacity:0;pointer-events:none!important}
+#clock,#dash,#hint,#paused{position:fixed;text-shadow:0 1px 5px #06101ccc,0 0 2px #06101caa;pointer-events:none}
+#clock{left:22px;top:16px;font-variant-numeric:tabular-nums}#clock b{display:block;font:italic 700 42px/1 "Barlow Condensed","Arial Narrow",sans-serif}#clock span{margin-right:14px}#clock i{font-style:normal}
+#bar{position:fixed;right:16px;top:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}
+button{font:inherit;color:#fff;background:#0b1828b8;border:0;border-radius:5px;padding:0 14px;min-height:44px;cursor:pointer}button:hover{background:#0b1828e6}button:focus-visible,input:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}button[aria-pressed=true]{background:#c4170c}
+#panel{position:fixed;right:16px;top:68px;width:250px;max-height:calc(100% - 210px);overflow:auto;background:#0b1828c9;border-radius:6px;padding:14px 16px;touch-action:pan-y}
+#panel dl{display:grid;grid-template-columns:1fr auto;margin:0;gap:2px 8px;font-variant-numeric:tabular-nums}#panel dt{color:#b8cade}#panel dd{margin:0;text-align:right}
+#sliders{margin-top:12px}#sliders label{display:flex;justify-content:space-between;margin-top:6px}#sliders input{width:100%;height:24px;margin:0;accent-color:#ff4a26}
+.slip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;height:38px;margin-bottom:10px}.slip div{background:#ffffff1f;border-radius:2px;display:flex;align-items:end;overflow:hidden}.slip i{display:block;width:100%;height:0}
+#map{position:fixed;left:14px;bottom:14px;width:180px;height:138px;pointer-events:none}
+#dash{right:26px;bottom:18px;width:236px;display:grid;grid-template-columns:1fr auto auto;align-items:baseline;gap:0 8px}#dash b{font:italic 800 92px/.85 "Barlow Condensed","Arial Narrow",sans-serif;text-align:right;font-variant-numeric:tabular-nums}#dash span{font-size:20px}#dash em{font:italic 800 46px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#0b1828;background:#fff;text-shadow:none;padding:0 11px 3px 9px;border-radius:4px}
+.rev{grid-column:1/-1;height:9px;background:#0b182899;border-radius:2px;margin-bottom:12px;overflow:hidden}.rev i{display:block;height:100%;width:0}
+#hint{left:50%;bottom:26px;translate:-50% 0;margin:0;text-align:center;font-size:19px;transition:opacity 1s;width:max-content;max-width:calc(100% - 520px)}
+#paused{left:50%;top:40%;translate:-50% -50%;margin:0;font:italic 800 80px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+#touch{display:none}
+@media(pointer:coarse){#touch{position:fixed;inset:auto 14px 14px;display:flex;justify-content:space-between;pointer-events:none}#touch div{display:flex;gap:10px;align-items:end;pointer-events:auto}#touch button{width:58px;height:58px;padding:0;border-radius:50%;touch-action:none}#touch .go{height:84px;width:70px;border-radius:40px;background:#c4170ccc}#touch .on{background:#fff;color:#0b1828}#hint{display:none}#dash{bottom:118px;right:16px;scale:.62;transform-origin:100% 100%}#map{bottom:96px;width:120px;height:92px}#panel{max-height:52%}}
+@media(max-width:700px){#clock{top:112px;left:14px}#clock b{font-size:32px}#bar{left:10px;right:10px;max-width:none;justify-content:flex-start}#bar button{padding:0 10px}#panel{top:112px;right:10px;width:220px}#hint{max-width:90%;bottom:170px}#map{width:120px;height:92px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
