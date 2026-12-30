@@ -29,10 +29,10 @@ function bake(g) { const by = new Map(); for (const m of [...g.children]) { if (
   for (const [mat, l] of by) { const m = new THREE.Mesh(mergeGeometries(l), mat); m.castShadow = !mat.transparent; m.receiveShadow = true; g.add(m); } }
 const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 
-export function buildCar() {
+export function buildCar({ color = 0xb8140a, number = '27', lamps = true } = {}) {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.position.y = -C.comHeight;
   const fl = flakeTexture();
-  const paint = new THREE.MeshPhysicalMaterial({ color: 0xb8140a, metalness: .55, roughness: .42, normalMap: fl, normalScale: new THREE.Vector2(.35, .35), clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.5, side: THREE.DoubleSide });
+  const paint = new THREE.MeshPhysicalMaterial({ color, metalness: .55, roughness: .42, normalMap: fl, normalScale: new THREE.Vector2(.35, .35), clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.5, side: THREE.DoubleSide });
   const black = new THREE.MeshPhysicalMaterial({ color: 0x0b0c0e, roughness: .38, metalness: .2, clearcoat: .6, clearcoatRoughness: .25 });
   const plastic = new THREE.MeshStandardMaterial({ color: 0x101113, roughness: .78, side: THREE.DoubleSide });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0x0a1116, roughness: .03, metalness: 0, ior: 1.52, transparent: true, opacity: .62, envMapIntensity: 2.0, clearcoat: 1, clearcoatRoughness: .02, side: THREE.DoubleSide });
@@ -85,7 +85,7 @@ export function buildCar() {
   add(box(.42, .075, .34, .03), black, 0, 1.40, .02, -.05); 
 
   // decals
-  const num = canvasTexture(256, 256, (c, w) => { c.fillStyle = '#f5f7f9'; c.fillRect(0, 0, w, w); c.fillStyle = '#101418'; c.font = 'italic 800 190px "Barlow Condensed","Arial Narrow",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('27', w / 2 - 6, w / 2 + 12); c.fillStyle = '#101418'; c.fillRect(0, 0, w, 26); });
+  const num = canvasTexture(256, 256, (c, w) => { c.fillStyle = '#f5f7f9'; c.fillRect(0, 0, w, w); c.fillStyle = '#101418'; c.font = 'italic 800 190px "Barlow Condensed","Arial Narrow",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(number, w / 2 - 6, w / 2 + 12); c.fillStyle = '#101418'; c.fillRect(0, 0, w, 26); });
   const dm = new THREE.MeshPhysicalMaterial({ map: num, roughness: .4, clearcoat: 1, clearcoatRoughness: .1 });
   add(new THREE.PlaneGeometry(.38, .36), dm, .874, .70, .1, 0, Math.PI / 2, 0); add(new THREE.PlaneGeometry(.38, .36), dm, -.874, .70, .1, 0, -Math.PI / 2, 0);
   const white = new THREE.MeshPhysicalMaterial({ color: 0xe8ecef, roughness: .4, clearcoat: 1, clearcoatRoughness: .1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
@@ -105,7 +105,7 @@ export function buildCar() {
   const spots = [], beamM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { k: { value: .05 } },
     vertexShader: 'varying vec2 u; varying float f; void main(){u=uv; vec4 m=modelViewMatrix*vec4(position,1.); f=abs(dot(normalize(normalMatrix*normal),normalize(-m.xyz))); gl_Position=projectionMatrix*m;}',
     fragmentShader: 'uniform float k; varying vec2 u; varying float f; void main(){ gl_FragColor=vec4(vec3(.85,.93,1.)*k*u.y*u.y*u.y*f*f,1.);}' });
-  for (const sx of [-1, 1]) { const s = new THREE.SpotLight(0xe6efff, 260, 75, .42, .7, 1.5); s.position.set(sx * .6, .66, 2.15); s.target.position.set(sx * 1.1, -.5, 20); s.castShadow = true; s.shadow.mapSize.set(512, 512); s.shadow.bias = -.0006; s.shadow.normalBias = .03; s.shadow.camera.near = .4; s.shadow.camera.far = 60; body.add(s, s.target); spots.push(s);
+  if (lamps) for (const sx of [-1, 1]) { const s = new THREE.SpotLight(0xe6efff, 260, 75, .42, .7, 1.5); s.position.set(sx * .6, .66, 2.15); s.target.position.set(sx * 1.1, -.5, 20); s.castShadow = true; s.shadow.mapSize.set(512, 512); s.shadow.bias = -.0006; s.shadow.normalBias = .03; s.shadow.camera.near = .4; s.shadow.camera.far = 60; body.add(s, s.target); spots.push(s);
     const b = new THREE.Mesh(new THREE.ConeGeometry(1.7, 9, 28, 1, true), beamM); b.rotation.x = -Math.PI / 2 + .03; b.position.set(sx * .62, .55, 2.1 + 4.5); body.add(b); }
 
   // wheels

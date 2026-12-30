@@ -3,18 +3,18 @@ import * as THREE from 'three';
 import { CAR as C, TIRE as T, SURFACE as S, live } from './config.js';
 import { clamp, lerp } from './noise.js';
 const V = () => new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-export const GROUND = 0x0001ffff, SOLID = 0x0002ffff, ONLY_GROUND = 0xffff0001;
+export const GROUND = 0x0001ffff, SOLID = 0x0002ffff, ONLY_GROUND = 0xffff0001, CARS = 0x0004ffff;
 
 export class Vehicle {
   constructor(RAPIER, world, track) {
     this.world = world; this.track = track; this.ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
     this.body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setCcdEnabled(true).setCanSleep(false).setAngularDamping(.12).setAdditionalMassProperties(C.mass, { x: 0, y: 0, z: 0 }, C.inertia, { x: 0, y: 0, z: 0, w: 1 }));
-    world.createCollider(RAPIER.ColliderDesc.roundCuboid(.74, .16, 1.95, .1).setTranslation(0, .10, 0).setDensity(0).setFriction(.12).setRestitution(.08), this.body);
-    world.createCollider(RAPIER.ColliderDesc.roundCuboid(.5, .12, .6, .1).setTranslation(0, .68, -.25).setDensity(0).setFriction(.2), this.body);
+    world.createCollider(RAPIER.ColliderDesc.roundCuboid(.74, .16, 1.95, .1).setTranslation(0, .10, 0).setDensity(0).setCollisionGroups(CARS).setFriction(.12).setRestitution(.08), this.body);
+    world.createCollider(RAPIER.ColliderDesc.roundCuboid(.5, .12, .6, .1).setTranslation(0, .68, -.25).setDensity(0).setCollisionGroups(CARS).setFriction(.2), this.body);
     this.wheels = [[1,1],[-1,1],[1,0],[-1,0]].map(([sx, f]) => ({ x: sx * C.wheelX, z: f ? C.frontZ : C.rearZ, front: !!f, w: 0, spin: 0, len: C.restLength, pLen: C.restLength, prevLen: C.restLength, prevSpin: 0, N: 0, slip: 0, tan: 0, slipVel: 0, contact: false, p: V(), n: V(), q: {}, surf: { snow: 1, ice: 0, asphalt: 0, deep: 0 }, side: V(), fwd: V() }));
     this.pos = V(); this.rot = new THREE.Quaternion(); this.prevPos = V(); this.prevRot = new THREE.Quaternion(); this.vel = V(); this.ang = V();
     this.fwd = V(); this.up = V(); this.left = V(); this.input = { throttle: 0, brake: 0, steer: 0, hand: 0 };
-    this.steer = 0; this.gear = 1; this.rpm = C.idle; this.shift = 0; this.speed = 0; this.vf = 0; this.beta = 0; this.impact = 0; this.lift = false; this.backfire = 0; this.t = [V(), V(), V(), V(), V()]; this.where = {};
+    this.steer = 0; this.gear = 1; this.rpm = C.idle; this.shift = 0; this.speed = 0; this.vf = 0; this.beta = 0; this.impact = 0; this.crash = 0; this.lift = false; this.backfire = 0; this.t = [V(), V(), V(), V(), V()]; this.where = {};
   }
   place(s, lat = 0) {
     const p = this.track.at(s, lat), i = Math.floor(s / this.track.step) % this.track.n, a = Math.atan2(this.track.tx[i], this.track.tz[i]), q = new THREE.Quaternion().setFromAxisAngle(UP, a), b = this.body;
@@ -42,7 +42,7 @@ export class Vehicle {
     const drive = this.shift > 0 || this.rpm > C.redline ? 0 : th * this.engineTorque(this.rpm) * ratio * C.efficiency * Math.sign(this.gear);
     return { drive, eb: th < .05 ? C.engineBrake * ratio / 4 : 0, br };
   }
-  step(dt) {
+  step(dt, advance = true) { // with several cars, only the last one advances the shared world
     this.prevPos.copy(this.pos); this.prevRot.copy(this.rot); this.read();
     const { drive, eb, br } = this.controls(dt), I = this.input, W = this.wheels, [o, r, vp, f, s] = this.t, b = this.body; let hits = 0;
     // suspension rays
@@ -78,15 +78,16 @@ export class Vehicle {
     r.copy(this.vel).multiplyScalar(-C.drag * this.speed * dt); b.applyImpulse(r, true); if (hits) { r.copy(this.up).multiplyScalar(-C.downforce * this.speed * this.speed * dt); b.applyImpulse(r, true); }
     const yaw = this.ang.dot(this.up); r.copy(this.up).multiplyScalar(-yaw * C.yawDamp * dt * (I.hand ? .65 : 1) * (hits ? 1 : .3)); b.applyTorqueImpulse(r, true);
     if (hits < 2) { r.crossVectors(this.up, UP).multiplyScalar(2600 * dt).addScaledVector(this.ang, -260 * dt); b.applyTorqueImpulse(r, true); }
-    const before = this.speed; this.world.step(); this.read(); if (before - this.speed > .5) this.impact = Math.max(this.impact, (before - this.speed) * .5);
+    if (!advance) { this.track.query(this.pos.x, this.pos.z, this.where); return; }
+    const before = this.speed; this.world.step(); this.read(); if (before - this.speed > .25) this.crash += before - this.speed; if (before - this.speed > .5) this.impact = Math.max(this.impact, (before - this.speed) * .5);
     this.track.query(this.pos.x, this.pos.z, this.where);
   }
   get slipRatio() { let m = 0; for (const w of this.wheels) if (Math.abs(w.slip) > Math.abs(m)) m = w.slip; return m; }
 }
 
 // Demo driver: pure pursuit with curvature-limited speed.
-export function autopilot(v, tr) {
-  const s = v.where.s ?? 0, look = 7 + v.speed * .55, p = tr.at(s + look, 0), dx = p.x - v.pos.x, dz = p.z - v.pos.z, a = Math.atan2(dx * v.left.x + dz * v.left.z, dx * v.fwd.x + dz * v.fwd.z);
-  let vt = 40; for (let d = 0; d < 110; d += 4) { const k = Math.abs(tr.k[Math.floor((s + d) / tr.step) % tr.n]) + 1e-4, c = Math.sqrt(3.6 * live.grip / k); vt = Math.min(vt, Math.sqrt(c * c + 2 * 2.4 * live.grip * Math.max(0, d - 6))); }
+export function autopilot(v, tr, pace = 1, lane = 0) {
+  const s = v.where.s ?? 0, look = 7 + v.speed * .55, p = tr.at(s + look, lane), dx = p.x - v.pos.x, dz = p.z - v.pos.z, a = Math.atan2(dx * v.left.x + dz * v.left.z, dx * v.fwd.x + dz * v.fwd.z);
+  let vt = 40 * pace; for (let d = 0; d < 110; d += 4) { const k = Math.abs(tr.k[Math.floor((s + d) / tr.step) % tr.n]) + 1e-4, c = pace * Math.sqrt(3.6 * live.grip / k); vt = Math.min(vt, Math.sqrt(c * c + 2 * 2.4 * live.grip * Math.max(0, d - 6))); }
   const e = vt - v.vf; return { steer: clamp(a * 2.6, -1, 1), throttle: clamp(e * .4, 0, 1), brake: v.vf > 4 ? clamp(-e * .3 - .1, 0, 1) : 0, hand: 0 };
 }
